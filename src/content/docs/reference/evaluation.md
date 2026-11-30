@@ -213,6 +213,12 @@ rejection, or timeout produces a `scorer_error` record. A rejected store append
 drops that sample's record batch. Queue overflow, exhausted budgets, callbacks,
 and all evaluation failures are isolated from the original run result.
 
+`onResult` and `onDiagnostic` may return `void` or `Promise<void>`. Both are
+fire-and-forget notifications: synchronous throws and rejected promises are
+counted in `failed`, but returned promises are not awaited and do not extend
+the business response, `forceFlush()`, or `shutdown()` lifecycle. A rejection
+that settles after a flush is reflected by a later `getStats()` call.
+
 Online defaults are deliberately conservative: evaluation is off when the
 configuration is omitted or `sample` is `0`; `maxConcurrent` is `1`,
 `maxQueueLength` is `100`, payload persistence is `none`, diagnostics warn at
@@ -469,7 +475,7 @@ JSON, Markdown, and JUnit reports under `<out>/<evalRunId>/` and optionally
 applying a gate to set the exit code. The target module default-exports an
 `EvalTarget` or `{ target, scorers? }`, and the CLI imports it with the current
 process permissions, so it must be trusted. See
-[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-ci.md#run-evaluations-from-the-cli) for the full
+[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.26.0/docs/evaluation-ci.md#run-evaluations-from-the-cli) for the full
 workflow and [the CLI reference](/reference/cli/#oma-eval-run) for the argument and
 exit-code contract.
 
@@ -480,7 +486,7 @@ exit-code contract.
 target health limits, and optional baseline-regression checks. `oma eval gate`
 applies the same logic to an existing report when report generation and
 enforcement are separate CI stages. See
-[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-ci.md#gate-quality-in-ci) for the policy
+[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.26.0/docs/evaluation-ci.md#gate-quality-in-ci) for the policy
 reference, the baseline workflow, and GitHub Actions wiring.
 
 ## Routing stability regression EvalSet
@@ -489,7 +495,7 @@ A frozen EvalSet measures whether equivalent `runTeam()` goals keep the same
 executed topology when prompt length or language changes, and gates
 declared-governance families at zero flips. It runs inside the ordinary `npm
 test` matrix with no network access. See
-[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-routing.md#routing-stability-regression-evalset).
+[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.26.0/docs/evaluation-routing.md#routing-stability-regression-evalset).
 
 ## Semantic routing policy EvalSet
 
@@ -497,7 +503,7 @@ A second frozen EvalSet pins the Hybrid routing policy contract against reviewed
 `TaskProfile` fixtures, so policy behavior is proven independently of any one
 provider's current classification. An opt-in real-provider Shadow gate runs the
 same deterministic policy against a live profiler as release evidence. See
-[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-routing.md#semantic-routing-policy-evalset).
+[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.26.0/docs/evaluation-routing.md#semantic-routing-policy-evalset).
 
 ## Memory evaluation metrics
 
