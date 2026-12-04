@@ -2,7 +2,7 @@
 // Global footer. Shared by every custom page. `locale` localizes the labels and
 // the in-site links. External URLs (GitHub/npm/license/llms.txt/RSS) stay as-is —
 // those resources have a single, English form.
-import { REPO, NPM, yuanasiHref } from '../lib/site';
+import { REPO, NPM, FRAMEWORKS_GUIDE_SLUG, yuanasiHref } from '../lib/site';
 import { useTranslations, localizePath, type Locale } from '../i18n';
 import EnterpriseLink from './EnterpriseLink.astro';
 
@@ -47,6 +47,7 @@ const byHref = yuanasiHref(locale, 'footer');
             <a class="nav-link" href={L('/examples/')} style="font-size:13px;">{t.footer.resources.examples}</a>
             <a class="nav-link" href={L('/showcase/')} style="font-size:13px;">{t.footer.resources.showcase}</a>
             <a class="nav-link" href={L('/compare/')} style="font-size:13px;">{t.footer.resources.compare}</a>
+            <a class="nav-link" href={L(`/blog/${FRAMEWORKS_GUIDE_SLUG}/`)} style="font-size:13px;">{t.footer.resources.frameworksGuide}</a>
             <a class="nav-link" href={L('/blog/')} style="font-size:13px;">{t.footer.resources.blog}</a>
             <a class="nav-link" href={L('/changelog/')} style="font-size:13px;">{t.footer.resources.changelog}</a>
             <EnterpriseLink class="nav-link" locale={locale} style="font-size:13px;">{t.footer.resourcesEnterprise}</EnterpriseLink>
