@@ -65,7 +65,7 @@ export const zh: UiDict = {
   footer: {
     blurb: '所有权、审批权、审计权，<br />归于使用 Agent 的组织。',
     product: { head: '产品', capabilities: '能力', useCases: '应用场景', integrations: '集成', faq: '常见问题' },
-    resources: { head: '资源', docs: '文档', architecture: '架构', examples: '示例', showcase: '案例', compare: '对比', blog: '博客', changelog: '更新日志' },
+    resources: { head: '资源', docs: '文档', architecture: '架构', examples: '示例', showcase: '案例', compare: '对比', frameworksGuide: 'TypeScript 框架选型', blog: '博客', changelog: '更新日志' },
     project: { head: '项目', github: 'GitHub', npm: 'npm', mitLicense: 'MIT 许可证', llmsTxt: 'llms.txt', rss: 'RSS' },
     resourcesEnterprise: '企业服务',
     legal: { about: '关于', contact: '联系', privacy: '隐私', terms: '条款' },
@@ -956,6 +956,12 @@ export const zh: UiDict = {
       view: '完整对比',
       moreTitle: '更多对比',
       moreLede: '同样规格的完整对比，覆盖其余框架与相邻工具，包括单智能体工具包、RAG 栈与云厂商 SDK。',
+      guide: {
+        label: '选型指南',
+        name: '2026 年最好的 TypeScript 多智能体框架',
+        blurb: 'LangGraph、Mastra、Vercel AI SDK、OpenAI Agents、AgentKit 与 open-multi-agent 放在一起：哪个匹配你手上的工作流。',
+        cta: '阅读指南',
+      },
     },
     page: {
       eyebrow: '对比',
@@ -972,6 +978,7 @@ export const zh: UiDict = {
       whenUsTitle: 'open-multi-agent 适合什么',
       repoLink: '{name} 的 GitHub',
       seeAlso: '对比另一个框架',
+      guideLink: '2026 年最好的 TypeScript 多智能体框架',
       backToHub: '全部对比',
     },
   },

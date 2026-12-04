@@ -14,7 +14,7 @@ import Nav from '../../../components/Nav.astro';
 import Footer from '../../../components/Footer.astro';
 import EnterpriseCta from '../../../components/EnterpriseCta.astro';
 import EnterpriseHeadCta from '../../../components/EnterpriseHeadCta.astro';
-import { ghStats } from '../../../lib/site';
+import { ghStats, FRAMEWORKS_GUIDE_SLUG } from '../../../lib/site';
 import { COMPARISONS, OMA_CAPABILITIES, type Loc } from '../../../lib/compare';
 import { localeStaticPaths, toLocale, useTranslations, localizePath } from '../../../i18n';
 
@@ -130,6 +130,15 @@ const jsonLd = {
           <p class="compare-context-blurb">{dw.blurb}</p>
           <span class="compare-context-cta">{dw.cta} <span class="arrow">→</span></span>
         </a>
+
+        <a class="compare-context-band" href={L(`/blog/${FRAMEWORKS_GUIDE_SLUG}/`)}>
+          <div class="compare-context-head">
+            <div class="compare-context-label">{t.hub.guide.label}</div>
+            <div class="compare-context-name">{t.hub.guide.name}</div>
+          </div>
+          <p class="compare-context-blurb">{t.hub.guide.blurb}</p>
+          <span class="compare-context-cta">{t.hub.guide.cta} <span class="arrow">→</span></span>
+        </a>
       </div>
     </section>
 
@@ -211,6 +220,7 @@ const jsonLd = {
 
   /* "In context" band — leads the hub as a full-width dashed row, deliberately
      unlike the comparison cards: this is related reading, not a ranked competitor. */
+  .compare-context-band + .compare-context-band { margin-top: 12px; }
   .compare-context-band {
     display: flex; align-items: center; gap: 28px;
     border: 1px dashed var(--oma-border-2); border-radius: var(--radius-md);

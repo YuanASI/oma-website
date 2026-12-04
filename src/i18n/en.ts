@@ -107,7 +107,7 @@ export const en = {
   footer: {
     blurb: 'Agents your organization can<br />own, approve, and audit.',
     product: { head: 'Product', capabilities: 'Capabilities', useCases: 'Use cases', integrations: 'Integrations', faq: 'FAQ' },
-    resources: { head: 'Resources', docs: 'Docs', architecture: 'Architecture', examples: 'Examples', showcase: 'Showcase', compare: 'Compare', blog: 'Blog', changelog: 'Changelog' },
+    resources: { head: 'Resources', docs: 'Docs', architecture: 'Architecture', examples: 'Examples', showcase: 'Showcase', compare: 'Compare', frameworksGuide: 'TypeScript frameworks guide', blog: 'Blog', changelog: 'Changelog' },
     project: { head: 'Project', github: 'GitHub', npm: 'npm', mitLicense: 'MIT license', llmsTxt: 'llms.txt', rss: 'RSS' },
     resourcesEnterprise: 'Enterprise support',
     legal: { about: 'About', contact: 'Contact', privacy: 'Privacy', terms: 'Terms' },
@@ -951,6 +951,12 @@ export const en = {
       view: 'Full comparison',
       moreTitle: 'More comparisons',
       moreLede: 'The same full comparison for frameworks and adjacent tools, including single-agent toolkits, RAG stacks, and cloud-vendor SDKs.',
+      guide: {
+        label: 'decision guide',
+        name: 'The best TypeScript multi-agent frameworks in 2026',
+        blurb: 'LangGraph, Mastra, Vercel AI SDK, OpenAI Agents, AgentKit, and open-multi-agent side by side: which one fits the workflow you own.',
+        cta: 'Read the guide',
+      },
     },
     page: {
       eyebrow: 'comparison',
@@ -967,6 +973,7 @@ export const en = {
       whenUsTitle: 'Where open-multi-agent fits',
       repoLink: '{name} on GitHub',
       seeAlso: 'Compare with another framework',
+      guideLink: 'The best TypeScript multi-agent frameworks in 2026',
       backToHub: 'All comparisons',
     },
   },

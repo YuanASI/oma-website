@@ -12,6 +12,9 @@ export const MAINTAINER_GITHUB = 'https://github.com/JackChen-me';
 export const MAINTAINER_DEVTO = 'https://dev.to/jackchenme';
 export const FORGE = 'https://github.com/open-multi-agent/oma-forge';
 export const NPM = 'https://www.npmjs.com/package/@open-multi-agent/core';
+// Blog post that the footer and the comparison pages link to as the framework
+// selection guide (src/content/blog/<slug>.md and its zh/ twin).
+export const FRAMEWORKS_GUIDE_SLUG = 'best-typescript-multi-agent-frameworks-2026';
 // Enterprise / commercial-support site (YuanASI). The company that maintains OMA
 // and sells paid delivery + consulting on it; the OSS site stays zero-commercial.
 export const YUANASI = 'https://yuanasi.com';
