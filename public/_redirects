@@ -7,7 +7,8 @@
 
 # Historical product URL still linked from third-party sites. Preserve its
 # accumulated signals instead of leaving Search Console with a persistent 404.
-/developer  /getting-started/quick-start/  301
+/developer   /getting-started/quick-start/  301
+/developer/  /getting-started/quick-start/  301
 
 # Conventional developer entry points. Agents (and people) probe /docs and
 # /developers before they read a nav. /docs lands on the Getting Started index
@@ -15,8 +16,44 @@
 # These live here rather than in astro.config.mjs `redirects` on purpose: the
 # static build turns that config into a meta-refresh stub page, which a non-JS
 # client sees as a 200 with no content — a real 301 is the whole point.
-/docs        /getting-started/                301
-/developers  /getting-started/quick-start/    301
+#
+# Both the bare and trailing-slash forms: an edge rule matches its path
+# exactly, so `/docs` alone left `/docs/` answering 404.
+/docs         /getting-started/                301
+/docs/        /getting-started/                301
+/developers   /getting-started/quick-start/    301
+/developers/  /getting-started/quick-start/    301
+
+# Example detail URLs that never built. Blog posts linked /examples/<slug>/
+# for catalog entries that have no detail page (only the recipes in
+# src/data/examples-source.json get one), and crawlers still request them.
+# BlogRelated now links those entries to their GitHub source; these send the
+# old URLs to the examples index, which lists every catalog entry. Remove a
+# pair if that slug ever gains a detail page, or the rule will shadow it.
+/examples/gemma4-local              /examples/     301
+/examples/gemma4-local/             /examples/     301
+/examples/ollama                    /examples/     301
+/examples/ollama/                   /examples/     301
+/examples/observability-v2          /examples/     301
+/examples/observability-v2/         /examples/     301
+/examples/trace-observability       /examples/     301
+/examples/trace-observability/      /examples/     301
+/examples/with-tencentdb-memory     /examples/     301
+/examples/with-tencentdb-memory/    /examples/     301
+/examples/with-vercel-ai-sdk        /examples/     301
+/examples/with-vercel-ai-sdk/       /examples/     301
+/zh/examples/gemma4-local           /zh/examples/  301
+/zh/examples/gemma4-local/          /zh/examples/  301
+/zh/examples/ollama                 /zh/examples/  301
+/zh/examples/ollama/                /zh/examples/  301
+/zh/examples/observability-v2       /zh/examples/  301
+/zh/examples/observability-v2/      /zh/examples/  301
+/zh/examples/trace-observability    /zh/examples/  301
+/zh/examples/trace-observability/   /zh/examples/  301
+/zh/examples/with-tencentdb-memory  /zh/examples/  301
+/zh/examples/with-tencentdb-memory/ /zh/examples/  301
+/zh/examples/with-vercel-ai-sdk     /zh/examples/  301
+/zh/examples/with-vercel-ai-sdk/    /zh/examples/  301
 
 # Campaign short links, for positions that render a link as the URL itself —
 # where campaign parameters would otherwise sit in the open on a page built to
