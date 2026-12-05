@@ -35,6 +35,23 @@ const description =
       followed — that is what makes the page a recovery path rather than a dead
       end for a crawler. */}
   <meta slot="head" name="robots" content="noindex, follow" />
+  {/* Counterscale reports the canonical path, and one 404.html answers every
+      missing URL, so every miss used to land in the dashboard as "/404/" with
+      the requested path lost. Rewriting the canonical to /404 + the requested
+      path records each miss as e.g. /404/zh/examples/foo: still grouped under
+      /404 at a glance, and the path that failed is visible. Inline and
+      synchronous, so it runs before the deferred tracker reads the link.
+      Nothing indexes this page (404 status, noindex), so the canonical carries
+      no search meaning here. */}
+  <script is:inline slot="head">
+    (function () {
+      var link = document.querySelector('link[rel="canonical"]');
+      var path = location.pathname;
+      if (link && path !== '/404' && path.indexOf('/404/') !== 0) {
+        link.href = location.origin + '/404' + path;
+      }
+    })();
+  </script>
   <Nav current="legal" starsK={starsK} locale="en" path="/" />
   <main>
     <section class="section">

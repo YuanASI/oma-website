@@ -3,7 +3,7 @@
 // product, runnable-example, and integration layers. Frontmatter stores stable
 // slugs; this component resolves labels from each layer's source of truth and
 // fails the build when an article points at a missing entry.
-import { getCatalogExample } from '../lib/examples';
+import { detailSlugs, getCatalogExample } from '../lib/examples';
 import { COMPARISONS } from '../lib/compare';
 import { getIntegration } from '../lib/integrations';
 import { getSolution } from '../lib/solutions';
@@ -26,32 +26,46 @@ const t = useTranslations(locale);
 const bt = t.blog;
 const L = (path: string) => localizePath(path, locale);
 
-const solutions = related.solutions.map((slug) => {
+interface RelatedItem {
+  title: string;
+  description: string;
+  href: string;
+  external: boolean;
+}
+
+const internal = (section: string, slug: string) => ({ href: L(`/${section}/${slug}/`), external: false });
+
+const solutions: RelatedItem[] = related.solutions.map((slug) => {
   const item = getSolution(slug);
   if (!item) throw new Error(`Blog related solution does not exist: ${slug}`);
-  return { slug, title: item.title[locale], description: item.lede[locale] };
+  return { title: item.title[locale], description: item.lede[locale], ...internal('solutions', slug) };
 });
-const examples = related.examples.map((slug) => {
+// The catalog lists more examples than get a detail page: only the recipes in
+// the source snapshot are rendered under /examples/<slug>/. A catalog entry
+// without one links to its GitHub source, as the /examples index and the nav
+// do — linking /examples/<slug>/ for it is a link to a page that never builds.
+const examplePages = detailSlugs();
+const examples: RelatedItem[] = related.examples.map((slug) => {
   const item = getCatalogExample(slug);
   if (!item) throw new Error(`Blog related example does not exist: ${slug}`);
   return {
-    slug,
     title: t.examples.detail.recipes[slug]?.title ?? item.title,
     description: t.examples.entries[slug]?.blurb ?? item.description,
+    ...(examplePages.has(slug) ? internal('examples', slug) : { href: item.href, external: true }),
   };
 });
-const integrations = related.integrations.map((slug) => {
+const integrations: RelatedItem[] = related.integrations.map((slug) => {
   const item = getIntegration(slug);
   if (!item) throw new Error(`Blog related integration does not exist: ${slug}`);
-  return { slug, title: item.title[locale], description: item.lede[locale] };
+  return { title: item.title[locale], description: item.lede[locale], ...internal('integrations', slug) };
 });
-const comparisons = related.comparisons.map((slug) => {
+const comparisons: RelatedItem[] = related.comparisons.map((slug) => {
   const item = COMPARISONS.find((comparison) => comparison.slug === slug);
   if (!item) throw new Error(`Blog related comparison does not exist: ${slug}`);
   return {
-    slug,
     title: `open-multi-agent vs ${item.name}`,
     description: item.lede[locale],
+    ...internal('compare', slug),
   };
 });
 const groups = [
@@ -73,7 +87,12 @@ const hasLinks = groups.some((group) => group.items.length > 0);
         <section class="blog-related-group">
           <div class="blog-related-label">{group.label}</div>
           {group.items.map((item) => (
-            <a class="blog-related-link" href={L(`/${group.key}/${item.slug}/`)}>
+            <a
+              class="blog-related-link"
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noreferrer' : undefined}
+            >
               <span>
                 <strong>{item.title}</strong>
                 <small>{item.description}</small>
