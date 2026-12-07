@@ -24,6 +24,18 @@ const agent: AgentConfig = {
 | `compact` | Rule-based: truncate large assistant text blocks and tool results, keep recent turns intact. No extra LLM call. |
 | `custom` | Supply your own `compress(messages, estimatedTokens)` function. |
 
+The sliding window keeps a tool call and its adjacent results together when
+trimming caller-owned history, including results supplied in separate messages.
+Results are fused into the call's turn as the message directly after the call
+plus any adjacent messages whose blocks are all matching `tool_result` blocks;
+an ordinary user message starts a new turn. A fused turn is never split, so
+`maxTurns` can be exceeded by its size (an assistant turn plus its result
+messages). When the kept window starts at a tool call, the truncation notice is
+appended after that turn's results so the `tool_result` blocks stay first in
+their message. The summarize strategy also splits on these turn boundaries, so
+a tool call and its result-only messages are summarized or retained together;
+results delivered in a message that also carries other blocks are not fused.
+
 ## Auditing what a strategy replaced
 
 Every strategy above rewrites the conversation destructively: the messages it
@@ -84,6 +96,7 @@ const agent: AgentConfig = {
 **Notes:**
 - Error tool results are never compressed.
 - Delegation `tool_result` blocks (from `delegate_to_agent`) are exempt — the parent agent always retains the full sub-agent output.
+- Because a result is rewritten on the turn after it is consumed, the conversation prefix changes before every call, so Anthropic prompt caching is off by default for these agents; the same applies to `sliding-window`. See [providers](/reference/providers/#sampling-parameters) for how to override it.
 - Rich image/file results use an estimated size for the threshold. Consumed
   rich results can become a text marker; the newest rich result stays intact.
 - The `summarize` strategy replaces rich media bytes and URLs with descriptive
@@ -145,6 +158,6 @@ Redacted reasoning (Anthropic safety-filtered) emits the placeholder `<thinking>
 **Notes:**
 - Disabled by default to avoid silently inflating prompt tokens.
 - Default-on truncation (`compressReasoningText`) is mandatory for safety on long chain-of-thought; disable only when debugging.
-- Some local OpenAI-compatible models may echo `<thinking>` text back into their assistant response, which can trip the loop detector. See [`examples/patterns/cross-provider-reasoning.ts`](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/packages/core/examples/patterns/cross-provider-reasoning.ts) for the failure mode and mitigations.
+- Some local OpenAI-compatible models may echo `<thinking>` text back into their assistant response, which can trip the loop detector. See [`examples/patterns/cross-provider-reasoning.ts`](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/packages/core/examples/patterns/cross-provider-reasoning.ts) for the failure mode and mitigations.
 - Bedrock has `capabilities.echoesReasoning === 'own-issued'`: signed reasoning blocks (`reasoningContent.reasoningText.signature`) and redacted blocks (`reasoningContent.redactedContent`) round-trip natively on both `chat()` and `stream()`, in both inbound extraction and outbound serialization (see #223).
 - `'tool-use-only'` (DeepSeek V4) is the only capability where same-provider echo works **without** the user opting into `preserveReasoningAsText` — it's forced on internally because the DeepSeek API requires it.
