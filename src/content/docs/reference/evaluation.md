@@ -61,7 +61,7 @@ standards. Import them from `@open-multi-agent/core/eval`:
 | Factory | Score meaning | Required data and missing-data behavior |
 |---|---|---|
 | `toolCallSuccessScorer()` | Successful tool spans / all tool spans | Uses trace status when available. A result-only `ToolCallRecord` has no error flag, so completed result calls are treated as successful. No calls returns `1` with `details.tool_calls = 0` and an explicit not-applicable reason. |
-| `structuredOutputComplianceScorer(schema?)` | `1` when `AgentRunResult.structured` exists and, when supplied, passes the Zod schema | Intended only for targets whose agent config has `outputSchema`. Missing structured output is a measured failure (`0`), not missing infrastructure. |
+| `structuredOutputComplianceScorer(schema?)` | `1` when `AgentRunResult.structured` exists and, when supplied, passes the Zod schema | Supports asynchronous Zod refinements. Intended only for targets whose agent config has `outputSchema`. Missing structured output is a measured failure (`0`), not missing infrastructure. |
 | `costBudgetScorer({ maxTokens?, maxCostAmount? })` | Hard step: `1` within every observable ceiling, otherwise `0` | Tokens come from the OMA result; cost comes from `StoredRun.costs`. Unavailable dimensions are named in `reason` and `details.data_complete`; no observable dimension returns `1` with `applicable: false`. Multiple currencies throw and become `scorer_error` instead of being added incorrectly. |
 | `dependencyUtilizationScorer()` | Completed dependency-bearing task spans / all dependency-bearing task spans | Requires a trace. This is a conservative dependency-chain completion proxy; it proves linked prerequisites and the dependent task completed, not that the model semantically used prerequisite text. |
 | `duplicateWorkScorer({ threshold? })` | `1 - duplicatePairs / comparedPairs` | Requires both a trace and `TeamRunResult`. Trace identifies task IDs; actual outputs come from `agentResults`. Similarity is Jaccard over normalized character trigrams. Fewer than two outputs returns explicit not-applicable `1`. |
@@ -212,6 +212,12 @@ A throwing sampling rule is treated as `false` and diagnosed. A scorer throw,
 rejection, or timeout produces a `scorer_error` record. A rejected store append
 drops that sample's record batch. Queue overflow, exhausted budgets, callbacks,
 and all evaluation failures are isolated from the original run result.
+
+`onResult` and `onDiagnostic` may return `void` or `Promise<void>`. Both are
+fire-and-forget notifications: synchronous throws and rejected promises are
+counted in `failed`, but returned promises are not awaited and do not extend
+the business response, `forceFlush()`, or `shutdown()` lifecycle. A rejection
+that settles after a flush is reflected by a later `getStats()` call.
 
 Online defaults are deliberately conservative: evaluation is off when the
 configuration is omitted or `sample` is `0`; `maxConcurrent` is `1`,
@@ -417,6 +423,8 @@ void planTarget
 ```
 
 Agent and team targets convert non-string input with `String(input)` and use it as the prompt or goal. Plan targets replay the supplied `PlanArtifact`; the plan fixes the tasks and goal. These wrappers return the OMA result alongside the primary output, inject `eval_case` and one-based `eval_repeat` run metadata, and add available model/provider fingerprints. The runner uses the result identity for `runRef` and the result usage for report totals. When `traceStore` is provided, it also loads the matching `StoredRun` into `ScorerContext.trace`.
+If the read fails, scoring continues with `trace` absent and the report
+records a warning for the affected case and repeat.
 
 Record metadata merges in this order, with later values winning: case metadata, `runEvalSet()` metadata, then metadata echoed by a convenience target (including its configuration fingerprint).
 
@@ -469,7 +477,7 @@ JSON, Markdown, and JUnit reports under `<out>/<evalRunId>/` and optionally
 applying a gate to set the exit code. The target module default-exports an
 `EvalTarget` or `{ target, scorers? }`, and the CLI imports it with the current
 process permissions, so it must be trusted. See
-[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-ci.md#run-evaluations-from-the-cli) for the full
+[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/docs/evaluation-ci.md#run-evaluations-from-the-cli) for the full
 workflow and [the CLI reference](/reference/cli/#oma-eval-run) for the argument and
 exit-code contract.
 
@@ -480,7 +488,7 @@ exit-code contract.
 target health limits, and optional baseline-regression checks. `oma eval gate`
 applies the same logic to an existing report when report generation and
 enforcement are separate CI stages. See
-[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-ci.md#gate-quality-in-ci) for the policy
+[evaluation in CI](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/docs/evaluation-ci.md#gate-quality-in-ci) for the policy
 reference, the baseline workflow, and GitHub Actions wiring.
 
 ## Routing stability regression EvalSet
@@ -489,7 +497,7 @@ A frozen EvalSet measures whether equivalent `runTeam()` goals keep the same
 executed topology when prompt length or language changes, and gates
 declared-governance families at zero flips. It runs inside the ordinary `npm
 test` matrix with no network access. See
-[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-routing.md#routing-stability-regression-evalset).
+[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/docs/evaluation-routing.md#routing-stability-regression-evalset).
 
 ## Semantic routing policy EvalSet
 
@@ -497,7 +505,7 @@ A second frozen EvalSet pins the Hybrid routing policy contract against reviewed
 `TaskProfile` fixtures, so policy behavior is proven independently of any one
 provider's current classification. An opt-in real-provider Shadow gate runs the
 same deterministic policy against a live profiler as release evidence. See
-[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/evaluation-routing.md#semantic-routing-policy-evalset).
+[routing evaluation](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/docs/evaluation-routing.md#semantic-routing-policy-evalset).
 
 ## Memory evaluation metrics
 

@@ -12,22 +12,20 @@ that is said explicitly.
 
 ## Runtime footprint
 
-Core's runtime dependencies are:
+Core's only runtime dependency is `openai`, which backs the OpenAI adapter and
+every OpenAI-compatible provider, including local servers. `zod` is a required
+peer dependency for tool input schemas and structured output validation.
 
-| Package | Purpose |
-|---|---|
-| `@anthropic-ai/sdk` | Anthropic provider adapter |
-| `openai` | OpenAI adapter and every OpenAI-compatible provider, including local servers |
-| `zod` | Tool input schemas and structured output validation |
-
-Everything else is a peer dependency and optional: the ACP SDK, the MCP SDK,
-the Google GenAI SDK, the AWS Bedrock client, and the Vercel AI SDK. Each is
-loaded through a dynamic `import()` at the moment a feature needs it, so an
+Everything else is a peer dependency and optional: the Anthropic SDK, the ACP
+SDK, the MCP SDK, the Google GenAI SDK, the AWS Bedrock client, and the Vercel
+AI SDK. Each is loaded through a dynamic `import()` at the moment a feature
+needs it, so an
 install that never uses ACP never resolves the ACP SDK. Provider adapter
-modules are dynamically imported too, so the two bundled provider SDKs load
-only when an adapter that needs them is constructed.
+modules are dynamically imported too, so a provider SDK loads only when an
+adapter that needs it is constructed, and a missing optional one fails with the
+`npm install` command to run.
 
-The supported runtime is Node.js 20 or newer. OpenTelemetry lives in the
+The supported runtime is Node.js 22 or newer. OpenTelemetry lives in the
 separate `@open-multi-agent/otel` package and is never pulled in by the core
 import.
 
@@ -130,7 +128,7 @@ permissions. The sandbox root does not constrain it, and neither does the
 per-call gate unless you configure one. Granting `bash` is granting shell
 access to the host; see [tool configuration](/reference/tool-configuration/) for the
 grant model and the per-call `onToolCall` gate, and
-[sandbox and shell execution](https://github.com/open-multi-agent/open-multi-agent/blob/v1.20.0/docs/sandbox-and-shell.md) for the sandbox root, its
+[sandbox and shell execution](https://github.com/open-multi-agent/open-multi-agent/blob/v1.27.0/docs/sandbox-and-shell.md) for the sandbox root, its
 resolution rules, and replaceable shell executors.
 
 ## Redaction
@@ -147,7 +145,8 @@ persisted or exported:
 - `RedactingStore` values, and `JsonlRunJournal` events when `redact` is set
 
 Its built-in patterns are credential-shaped: key/secret/token/password-style
-field names, `Authorization` and `Bearer` headers, PEM private key blocks, and
+field names, `Authorization` and `Bearer` headers, PEM private key blocks
+(including PGP-armored blocks and ones cut off before their END line), and
 literal token formats such as `sk-`, `ghp_`, `AKIA`, and `xox`-prefixed keys.
 
 **PII is not covered by default.** Emails, national IDs, account numbers, and
