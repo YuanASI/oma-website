@@ -666,7 +666,11 @@ const jsonLd = {
       // the whole call is wrapped, because a measurement miss must never break a
       // CTA. The `oma:landing-event` DOM event stays as the local seam another
       // collector can subscribe to without touching the markup again.
+      // The same name also goes to A7s while it is on trial (A7S_SITE_KEY in
+      // lib/site.ts); a page without its tag has no window.a7s, so the call is
+      // skipped. Each collector sits in its own try so one cannot starve the other.
       type CounterscaleGlobal = { trackEvent?: (name: string) => void };
+      type A7sGlobal = (name: string) => void;
       document.addEventListener('click', (event) => {
         const target = event.target instanceof Element
           ? event.target.closest<HTMLElement>('[data-landing-event]')
@@ -680,6 +684,11 @@ const jsonLd = {
             .Counterscale?.trackEvent?.(name);
         } catch {
           // Analytics is best-effort; a failed report is not the visitor's problem.
+        }
+        try {
+          (window as typeof window & { a7s?: A7sGlobal }).a7s?.(name);
+        } catch {
+          // Same as above.
         }
       });
 

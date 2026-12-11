@@ -11,8 +11,10 @@
 // (`/…` vs `/zh/…`). The anchor opens in a new tab, so the page (and the
 // tracker) stays alive long enough to send the event before the user leaves.
 // The tracker is loaded `defer`, so every hop is optional-chained: a click
-// before it lands is a lost measurement, never a broken link.
-import { yuanasiHref } from '../lib/site';
+// before it lands is a lost measurement, never a broken link. The same name is
+// also sent to A7s while it is on trial; its stub (BaseLayout/StarlightHead)
+// queues the call if the script has not landed yet.
+import { A7S_SITE_KEY, yuanasiHref } from '../lib/site';
 import type { Locale } from '../i18n';
 
 interface Props {
@@ -22,7 +24,9 @@ interface Props {
 }
 
 const { locale = 'en', class: className, style } = Astro.props;
-const trackClick = "window.Counterscale?.trackEvent?.('enterprise-cta')";
+const trackClick =
+  "window.Counterscale?.trackEvent?.('enterprise-cta')" +
+  (A7S_SITE_KEY ? ";window.a7s?.('enterprise-cta')" : '');
 ---
 
 <a

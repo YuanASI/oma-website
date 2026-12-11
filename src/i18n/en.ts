@@ -227,13 +227,20 @@ export const en = {
           h: 'The short version',
           body: [
             'This is a static documentation site. There are no accounts, no logins, no forms, and no newsletter. Nothing you do here is tied to an identity, and no data is sold or shared with data brokers.',
-            'Two analytics tools run on these pages. Both are listed below, including the one that sets cookies.',
+            'Three analytics tools run on these pages. All three are listed below, including the one that sets cookies.',
           ],
         },
         {
           h: 'First-party analytics',
           body: [
             'Page views are counted by <a href="https://github.com/benvinegar/counterscale">Counterscale</a>, self-hosted by us at <code>insights.open-multi-agent.com</code>. It is cookieless and stores aggregate counts only — page path, referrer, country, browser, device type, and the name of a homepage call-to-action when one is clicked. No cookie is set, no identifier persists between visits, and nothing follows you to other sites.',
+          ],
+        },
+        {
+          h: 'A7s (on trial)',
+          body: [
+            'While we compare it with Counterscale, page views are also counted by <a href="https://a7s.ai/">A7s</a>, a hosted analytics service run by RAPHAEL AI PTE. LTD. in Singapore. It runs in cookieless mode: nothing is stored in your browser. Each page view sends the page address, the referring address, the window width, whether the browser reports itself as automated, and the name of a homepage call-to-action when one is clicked. It also records the address of an external link when you follow one, and, when you leave a page, how far down you scrolled and how long the page was visible. A7s works out the country, browser and device on its side, uses your IP address briefly to tell visitors apart within a day, and does not store it. The data is kept on A7s\'s servers in the United States under <a href="https://a7s.ai/privacy">A7s\'s privacy policy</a>.',
+            'If you would rather not be counted there, block <code>a7s.ai</code> in your browser or an ad/tracker blocker — the site works normally without it.',
           ],
         },
         {

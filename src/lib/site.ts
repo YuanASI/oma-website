@@ -31,6 +31,12 @@ export const YUANASI_GITHUB = 'https://github.com/YuanASI';
 // simply not rendered — never a placeholder number.
 export const CONTACT_EMAIL = 'jack@yuanasi.com';
 export const WHATSAPP = 'https://wa.me/8613760249135';
+// A7s (a7s.ai) — hosted analytics on trial alongside Counterscale, so the two
+// can be compared on the same traffic before either is dropped. The key is
+// public by design: A7s prints it in every page's HTML. Leave it empty and no
+// A7s tag, stub or event is emitted anywhere — and then also remove the A7s
+// section from privacy.sections in i18n/en.ts and zh.ts, which describes it.
+export const A7S_SITE_KEY = 's_na5d44z7';
 
 import statsSnapshot from '../data/gh-stats.json';
 
