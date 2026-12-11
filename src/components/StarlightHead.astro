@@ -14,6 +14,7 @@
 import Default from '@astrojs/starlight/components/Head.astro';
 import LangInit from './LangInit.astro';
 import { AUTHOR, articleDates, publisher } from '../lib/schema';
+import { A7S_SITE_KEY } from '../lib/site';
 // Same font preloads as BaseLayout.astro (see the comment there) — docs pages
 // render the same two latin faces above the fold.
 import geistWoff2 from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
@@ -78,6 +79,17 @@ const jsonLd = {
 <script is:inline id="counterscale-script"
   src="https://insights.open-multi-agent.com/tracker.js"
   data-site-id="open-multi-agent.com" defer></script>
+{/* A7s — hosted analytics on trial alongside Counterscale (see A7S_SITE_KEY
+    in lib/site.ts). Cookieless: data-cookieless keeps nothing in the browser.
+    The one-line stub queues a7s() calls made before the deferred script lands
+    (CTA clicks), and the script replays them after its first page view. */}
+{A7S_SITE_KEY && (
+  <Fragment>
+    <script is:inline>window.a7s=window.a7s||function(){(a7s.q=a7s.q||[]).push(arguments)}</script>
+    <script is:inline id="a7s-script" src="https://a7s.ai/js/a7s.js"
+      data-site={A7S_SITE_KEY} data-cookieless defer></script>
+  </Fragment>
+)}
 {/* Baidu 百度统计 — Chinese-market analytics + Baidu site verification.
     Identical tag in BaseLayout.astro (custom pages + blog); this covers docs.
     Injected after window load — see the rationale in BaseLayout.astro. */}
